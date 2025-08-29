@@ -1,0 +1,47 @@
+[build]
+  publish = "public"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/producer/*"
+  to = "/producer/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/player/*"
+  to = "/player/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/outputs/*"
+  to = "/outputs/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/player/index.html"
+  status = 200
+
+[functions]
+  directory = "functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/outputs/*"
+  [headers.values]
+    X-Frame-Options = "ALLOWALL"

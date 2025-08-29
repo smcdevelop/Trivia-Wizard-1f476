@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Lower Third</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: transparent;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .lower-third-container {
+            position: absolute;
+            bottom: 10%;
+            left: 10%;
+            right: 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        .question-info {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.95), rgba(79, 70, 229, 0.95));
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideInLeft 0.5s ease-out;
+            max-width: 60%;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 4px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .question-timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .timer-icon {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        .poll-results-overlay {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 0.5s ease-out;
+            min-width: 300px;
+        }
+
+        .poll-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 12px;
+        }
+
+        .poll-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .poll-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .poll-option-text {
+            font-weight: 500;
+        }
+
+        .poll-percentage {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .player-stats {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 0.5s ease-out;
+            text-align: center;
+        }
+
+        .player-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .player-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .sponsor-overlay {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            max-width: 150px;
+            max-height: 60px;
+            opacity: 0.9;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1280px) {
+            .lower-third-container {
+                bottom: 8%;
+                left: 8%;
+                right: 8%;
+            }
+            
+            .question-info {
+                padding: 16px 20px;
+                max-width: 65%;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .lower-third-container {
+                bottom: 5%;
+                left: 5%;
+                right: 5%;
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .question-info {
+                max-width: 100%;
+                order: 2;
+            }
+            
+            .poll-results-overlay,
+            .player-stats {
+                order: 1;
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lower-third-container">
+        <!-- Question Information -->
+        <div id="question-info" class="question-info hidden">
+            <div id="question-number" class="question-number">Question 1</div>
+            <div id="question-text" class="question-text">What is the capital of France?</div>
+            <div id="question-timer" class="question-timer">
+                <div class="timer-icon"></div>
+                <span id="timer-value">15</span> seconds remaining
+            </div>
+        </div>
+
+        <!-- Poll Results -->
+        <div id="poll-results" class="poll-results-overlay hidden">
+            <div class="poll-title">Live Poll Results</div>
+            <div id="poll-options">
+                <!-- Poll options will be populated here -->
+            </div>
+        </div>
+
+        <!-- Player Statistics -->
+        <div id="player-stats" class="player-stats">
+            <div id="player-count" class="player-count">0</div>
+            <div class="player-label">Players Online</div>
+        </div>
+    </div>
+
+    <!-- Sponsor Logo -->
+    <img id="sponsor-logo" class="sponsor-overlay hidden" alt="Sponsor">
+
+    <script type="module">
+        import { database } from '../../config/firebase-config.js';
+        import { ref, onValue } from 'firebase/database';
+
+        class LowerThirdOutput {
+            constructor() {
+                this.currentElement = null;
+                this.playerCount = 0;
+                this.timer = null;
+                this.timerValue = 15;
+                this.init();
+            }
+
+            init() {
+                this.setupRealtimeListeners();
+                this.updatePlayerCount();
+            }
+
+            setupRealtimeListeners() {
+                // Listen for game state changes
+                const gameStateRef = ref(database, 'gameState');
+                onValue(gameStateRef, (snapshot) => {
+                    const gameState = snapshot.val();
+                    if (gameState && gameState.currentElement) {
+                        this.displayElement(gameState.currentElement);
+                    } else {
+                        this.hideAllOverlays();
+                    }
+                });
+
+                // Listen for player count
+                const playerCountRef = ref(database, 'playerCount');
+                onValue(playerCountRef, (snapshot) => {
+                    this.playerCount = snapshot.val() || 0;
+                    this.updatePlayerCount();
+                });
+
+                // Listen for poll results
+                const pollResultsRef = ref(database, 'pollResults');
+                onValue(pollResultsRef, (snapshot) => {
+                    const results = snapshot.val();
+                    if (results && this.currentElement?.type === 'poll') {
+                        this.updatePollResults(results);
+                    }
+                });
+            }
+
+            hideAllOverlays() {
+                document.getElementById('question-info').classList.add('hidden');
+                document.getElementById('poll-results').classList.add('hidden');
+                document.getElementById('sponsor-logo').classList.add('hidden');
+            }
+
+            displayElement(element) {
+                this.currentElement = element;
+                this.hideAllOverlays();
+
+                // Show sponsor logo if present
+                const sponsorLogo = document.getElementById('sponsor-logo');
+                if (element.sponsorLogo) {
+                    sponsorLogo.src = element.sponsorLogo;
+                    sponsorLogo.classList.remove('hidden');
+                }
+
+                switch (element.type) {
+                    case 'trivia_question':
+                        this.displayQuestionInfo(element);
+                        break;
+                    case 'poll':
+                        this.displayPollInfo(element);
+                        break;
+                    // Text and image slides don't need lower third overlays
+                }
+            }
+
+            displayQuestionInfo(element) {
+                const questionInfo = document.getElementById('question-info');
+                
+                document.getElementById('question-number').textContent = `Question ${element.order || 1}`;
+                document.getElementById('question-text').textContent = this.truncateText(element.question, 80);
+                
+                questionInfo.classList.remove('hidden');
+                
+                // Start timer display
+                this.startTimer(element.timer || 15);
+            }
+
+            displayPollInfo(element) {
+                const pollResults = document.getElementById('poll-results');
+                
+                // Initialize with 0% for all options
+                this.initializePollDisplay(element.options);
+                
+                pollResults.classList.remove('hidden');
+                
+                // Start timer display
+                this.startTimer(element.timer || 30);
+            }
+
+            initializePollDisplay(options) {
+                const container = document.getElementById('poll-options');
+                container.innerHTML = '';
+                
+                options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'poll-option';
+                    optionEl.innerHTML = `
+                        <span class="poll-option-text">${this.truncateText(option.text, 25)}</span>
+                        <span class="poll-percentage">0%</span>
+                    `;
+                    container.appendChild(optionEl);
+                });
+            }
+
+            updatePollResults(results) {
+                const pollOptions = document.querySelectorAll('.poll-option');
+                const totalVotes = Object.values(results).reduce((sum, count) => sum + count, 0);
+                
+                Object.entries(results).forEach(([optionId, count], index) => {
+                    if (pollOptions[index]) {
+                        const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                        const percentageEl = pollOptions[index].querySelector('.poll-percentage');
+                        percentageEl.textContent = `${percentage}%`;
+                    }
+                });
+            }
+
+            startTimer(duration) {
+                this.timerValue = duration;
+                const timerElement = document.getElementById('timer-value');
+                
+                if (timerElement) {
+                    timerElement.textContent = this.timerValue;
+                }
+                
+                if (this.timer) {
+                    clearInterval(this.timer);
+                }
+                
+                this.timer = setInterval(() => {
+                    this.timerValue--;
+                    if (timerElement) {
+                        timerElement.textContent = this.timerValue;
+                    }
+                    
+                    if (this.timerValue <= 0) {
+                        clearInterval(this.timer);
+                    }
+                }, 1000);
+            }
+
+            updatePlayerCount() {
+                document.getElementById('player-count').textContent = this.playerCount;
+            }
+
+            truncateText(text, maxLength) {
+                if (text.length <= maxLength) return text;
+                return text.substring(0, maxLength - 3) + '...';
+            }
+        }
+
+        // Initialize lower third output
+        new LowerThirdOutput();
+    </script>
+</body>
+</html>

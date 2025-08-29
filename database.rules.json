@@ -1,0 +1,88 @@
+{
+  "rules": {
+    "gameProducers": {
+      ".read": "auth != null && auth.token.role == 'producer'",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "showProjects": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "triviaPlaylists": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "playlistElements": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "players": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$playerId": {
+        ".validate": "newData.hasChildren(['username', 'email']) && auth.uid == $playerId"
+      }
+    },
+    "gameState": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "scores": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$messageId": {
+        ".validate": "newData.hasChildren(['playerId', 'text', 'timestamp'])"
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['online', 'lastSeen'])"
+      }
+    },
+    "playerCount": {
+      ".read": true,
+      ".write": false
+    },
+    "attendanceTransactions": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['delta', 'balance', 'timestamp', 'note'])"
+      }
+    },
+    "activeGame": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "games": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "gameAnswers": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gameEvents": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "playlists": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    },
+    "prizes": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.role == 'producer'"
+    }
+  }
+}

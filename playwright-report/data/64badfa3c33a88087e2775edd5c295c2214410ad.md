@@ -1,0 +1,65 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - text:   
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e5] [cursor=pointer]:
+        - generic [ref=e7] [cursor=pointer]: 
+        - generic [ref=e8] [cursor=pointer]:
+          - heading "Live Trivia Stream" [level=3] [ref=e9] [cursor=pointer]
+          - paragraph [ref=e10] [cursor=pointer]: Tap to start watching
+      - generic [ref=e11]:
+        - button " Hide" [ref=e12] [cursor=pointer]:
+          - generic [ref=e13] [cursor=pointer]: 
+          - generic [ref=e14] [cursor=pointer]: Hide
+        - button " Mute" [ref=e15] [cursor=pointer]:
+          - generic [ref=e16] [cursor=pointer]: 
+          - generic [ref=e17] [cursor=pointer]: Mute
+        - button "HD" [ref=e18] [cursor=pointer]:
+          - generic [ref=e19] [cursor=pointer]: HD
+    - generic [ref=e20]:
+      - navigation [ref=e21]:
+        - button " Answer" [ref=e22] [cursor=pointer]:
+          - generic [ref=e23] [cursor=pointer]: 
+          - generic [ref=e24] [cursor=pointer]: Answer
+        - button " Chat" [ref=e25] [cursor=pointer]:
+          - generic [ref=e26] [cursor=pointer]: 
+          - generic [ref=e27] [cursor=pointer]: Chat
+        - button " Account" [ref=e28] [cursor=pointer]:
+          - generic [ref=e29] [cursor=pointer]: 
+          - generic [ref=e30] [cursor=pointer]: Account
+        - button " Prizes" [ref=e31] [cursor=pointer]:
+          - generic [ref=e32] [cursor=pointer]: 
+          - generic [ref=e33] [cursor=pointer]: Prizes
+        - button " Help" [ref=e34] [cursor=pointer]:
+          - generic [ref=e35] [cursor=pointer]: 
+          - generic [ref=e36] [cursor=pointer]: Help
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e41]: "Rank: -"
+            - generic [ref=e42]: "Players: 0"
+            - generic [ref=e43]: "Integrity: 100%"
+          - button " Sign Out" [active] [ref=e44] [cursor=pointer]:
+            - generic [ref=e45] [cursor=pointer]: 
+            - generic [ref=e46] [cursor=pointer]: Sign Out
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - generic [ref=e50]: 
+            - heading "Waiting for next question..." [level=3] [ref=e51]
+            - paragraph [ref=e52]: Get ready to answer!
+          - text: 
+  - generic [ref=e54]:
+    - generic [ref=e55]:
+      - heading "Sign Out" [level=3] [ref=e56]
+      - button "" [ref=e57] [cursor=pointer]:
+        - generic [ref=e58] [cursor=pointer]: 
+    - paragraph [ref=e60]: Are you sure you want to sign out? You will need to log in again to continue playing.
+    - generic [ref=e61]:
+      - button "Cancel" [ref=e62] [cursor=pointer]
+      - button "Sign Out" [ref=e63] [cursor=pointer]
+  - generic:
+    - generic: 
+```

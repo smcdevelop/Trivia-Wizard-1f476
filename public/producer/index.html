@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Producer</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getDatabase } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+        import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDlzgcBRmlfgIUXInMNFnTa2tnplXH1TxQ",
+            authDomain: "trivia-wizard-1f476.firebaseapp.com",
+            databaseURL: "https://trivia-wizard-1f476-default-rtdb.firebaseio.com",
+            projectId: "trivia-wizard-1f476",
+            storageBucket: "trivia-wizard-1f476.firebasestorage.app",
+            messagingSenderId: "1025256869092",
+            appId: "1:1025256869092:web:ee2e24fa05793bf4aa30f1"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+        const functions = getFunctions(app);
+
+        // Make Firebase instances and methods globally available
+        window.firebaseAuth = auth;
+        window.firebaseDatabase = database;
+        window.firebaseFunctions = functions;
+        
+        // Import and expose Firebase methods globally
+        import { signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { ref, onValue, push, set, update, remove } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+        import { httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
+        
+        // Make Firebase methods globally available
+        window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+        window.sendPasswordResetEmail = sendPasswordResetEmail;
+        window.onAuthStateChanged = onAuthStateChanged;
+        window.signOut = signOut;
+        window.ref = ref;
+        window.onValue = onValue;
+        window.push = push;
+        window.set = set;
+        window.update = update;
+        window.remove = remove;
+        window.httpsCallable = httpsCallable;
+    </script>
+    
+    <!-- Producer Authentication Module - REMOVED (auth handled in app.js) -->
+    
+    <!-- Import Map for Firebase - REMOVED (causing MIME type errors) -->
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>TRIVIA-WIZARD Producer</h2>
+            <p>Initializing game control interface...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>TRIVIA-WIZARD</h1>
+                <h2>Producer Dashboard</h2>
+                <p>Control live trivia experiences</p>
+            </div>
+            
+            <form id="login-form" class="login-form" method="POST">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="login-btn" class="btn btn-primary">Sign In</button>
+                <a href="#" id="forgot-password" class="forgot-password">Forgot Password?</a>
+            </form>
+            <div id="login-error" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Main Producer Interface -->
+<div id="main-dashboard" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>TRIVIA-WIZARD</h1>
+                <span class="producer-badge">Producer</span>
+            </div>
+            
+            <div class="header-center">
+                <div class="game-status-indicator">
+                    <div id="game-status-dot" class="status-dot rehearse"></div>
+                    <span id="game-status-text">REHEARSE</span>
+                </div>
+                <div class="player-counter">
+                    <i class="fas fa-users"></i>
+                    <span id="live-player-count">0</span>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button id="mobile-preview-btn" class="icon-btn" title="Mobile Preview">
+                    <i class="fas fa-mobile-alt"></i>
+                </button>
+                <button id="settings-btn" class="icon-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button id="producer-logout" class="icon-btn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <button class="nav-btn active" data-section="playlists">
+                        <i class="fas fa-list"></i>
+                        <span>Playlists</span>
+                    </button>
+                    <button class="nav-btn" data-section="game-control">
+                        <i class="fas fa-play-circle"></i>
+                        <span>Game Control</span>
+                    </button>
+                    <button class="nav-btn" data-section="chat-moderation">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat Moderation</span>
+                    </button>
+                    <button class="nav-btn" data-section="analytics">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </button>
+                    <button class="nav-btn" data-section="outputs">
+                        <i class="fas fa-tv"></i>
+                        <span>Browser Sources</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Playlists Section -->
+                <section id="playlists-section" class="content-section active">
+                    <div class="section-header">
+                        <h2>Trivia Playlists</h2>
+                        <button id="create-playlist-btn" class="primary-btn">
+                            <i class="fas fa-plus"></i>
+                            Create Playlist
+                        </button>
+                    </div>
+                    
+                    <div class="playlists-grid" id="playlists-grid">
+                        <!-- Playlists will be populated here -->
+                    </div>
+
+                    <!-- Playlist Editing Interface -->
+                    <div id="playlist-editing-interface" class="playlist-editor hidden">
+                        <div class="editor-header">
+                            <h3 id="editing-playlist-name">Edit Playlist</h3>
+                            <button id="close-playlist-editor" class="close-btn">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="playlist-elements-editor">
+                            <div class="elements-header">
+                                <h4>Playlist Elements</h4>
+                                <button id="add-question-btn" class="btn btn-primary add-element-btn">
+                                    <i class="fas fa-plus"></i>
+                                    Add Element
+                                </button>
+                            </div>
+                            <div id="elements-list" class="elements-list">
+                                <!-- Elements will be populated here -->
+                            </div>
+                            
+                            <!-- Inline Element Editor -->
+                            <div id="inline-element-editor" class="inline-editor" style="display: none;">
+                                <div class="editor-content">
+                                    <div class="editor-header">
+                                        <h4 id="editor-title">Edit Element</h4>
+                                        <button id="close-editor-btn" class="close-btn">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <form id="element-form" class="element-form">
+                                        <div class="form-group">
+                                            <label for="inline-question-type">Element Type</label>
+                                            <select id="inline-question-type" name="question-type" class="form-control" autocomplete="off">
+                                                <option value="trivia_question">Trivia Question</option>
+                                                <option value="poll">Poll</option>
+                                                <option value="static_text">Static Text</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="inline-question-text">Question Text</label>
+                                            <input type="text" id="inline-question-text" name="question-text" class="form-control" placeholder="Enter your question..." autocomplete="off">
+                                        </div>
+
+                                        <!-- Trivia Options -->
+                                        <div id="inline-trivia-options" class="question-options" style="display: none;">
+                                            <div class="form-group">
+                                                <label>Answer Options</label>
+                                                <div class="options-grid">
+                                                    <div class="option-item">
+                                                        <label for="option-a" class="sr-only">Option A Text</label>
+                                                        <input type="text" id="option-a" name="option-a" class="option-text" placeholder="Option A" autocomplete="off">
+                                                        <label class="correct-label" for="correct-a">
+                                                            <input type="radio" id="correct-a" name="correct-answer" value="0">
+                                                            Correct
+                                                        </label>
+                                                    </div>
+                                                    <div class="option-item">
+                                                        <label for="option-b" class="sr-only">Option B Text</label>
+                                                        <input type="text" id="option-b" name="option-b" class="option-text" placeholder="Option B" autocomplete="off">
+                                                        <label class="correct-label" for="correct-b">
+                                                            <input type="radio" id="correct-b" name="correct-answer" value="1">
+                                                            Correct
+                                                        </label>
+                                                    </div>
+                                                    <div class="option-item">
+                                                        <label for="option-c" class="sr-only">Option C Text</label>
+                                                        <input type="text" id="option-c" name="option-c" class="option-text" placeholder="Option C" autocomplete="off">
+                                                        <label class="correct-label" for="correct-c">
+                                                            <input type="radio" id="correct-c" name="correct-answer" value="2">
+                                                            Correct
+                                                        </label>
+                                                    </div>
+                                                    <div class="option-item">
+                                                        <label for="option-d" class="sr-only">Option D Text</label>
+                                                        <input type="text" id="option-d" name="option-d" class="option-text" placeholder="Option D" autocomplete="off">
+                                                        <label class="correct-label" for="correct-d">
+                                                            <input type="radio" id="correct-d" name="correct-answer" value="3">
+                                                            Correct
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Poll Options -->
+                                        <div id="inline-poll-options" class="question-options" style="display: none;">
+                                            <div class="form-group">
+                                                <label>Poll Options</label>
+                                                <div id="inline-poll-options-container">
+                                                    <div class="poll-option">
+                                                        <label for="poll-option-1" class="sr-only">Poll Option 1</label>
+                                                        <input type="text" id="poll-option-1" name="poll-option-1" class="poll-option-text" placeholder="Option 1" autocomplete="off">
+                                                    </div>
+                                                    <div class="poll-option">
+                                                        <label for="poll-option-2" class="sr-only">Poll Option 2</label>
+                                                        <input type="text" id="poll-option-2" name="poll-option-2" class="poll-option-text" placeholder="Option 2" autocomplete="off">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Static Text Options -->
+                                        <div id="inline-static-content" class="question-options" style="display: none;">
+                                            <div class="form-group">
+                                                <label for="inline-static-title">Title</label>
+                                                <input type="text" id="inline-static-title" name="static-title" class="form-control" placeholder="Enter title" autocomplete="off">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inline-static-body">Content</label>
+                                                <textarea id="inline-static-body" name="static-body" class="form-control" rows="3" placeholder="Enter content..." autocomplete="off"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- Points and Timer (hidden for static text) -->
+                                        <div id="inline-points-timer" class="form-row">
+                                            <div class="form-group">
+                                                <label for="inline-question-points">Points</label>
+                                                <input type="number" id="inline-question-points" name="question-points" class="form-control" value="1000" min="100" step="100" autocomplete="off">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inline-question-timer">Time Limit (seconds)</label>
+                                                <input type="number" id="inline-question-timer" name="question-timer" class="form-control" value="15" min="5" max="60" autocomplete="off">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="inline-question-explanation">Explanation (optional)</label>
+                                            <textarea id="inline-question-explanation" name="question-explanation" class="form-control" rows="2" placeholder="Explain the answer..." autocomplete="off"></textarea>
+                                        </div>
+
+                                        <div class="form-actions">
+                                            <button type="button" id="cancel-edit-btn" class="btn btn-secondary">Cancel</button>
+                                            <button type="submit" id="save-element-btn" class="btn btn-primary">Save Element</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Game Control Section -->
+                <section id="game-control-section" class="content-section">
+                    <div class="section-header">
+                        <h2 id="game-control-title">Game Control</h2>
+                        <div class="playlist-info">
+                            <span id="current-playlist-name">No playlist selected</span>
+                        </div>
+                    </div>
+                    <div class="game-control-layout">
+                        <!-- Current Element Preview -->
+                        <div class="preview-panel">
+                            <h3>Current Element</h3>
+                            <div id="current-element-preview" class="element-preview">
+                                <div class="preview-placeholder">
+                                    <i class="fas fa-eye"></i>
+                                    <p>No element selected</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Next Element Preview -->
+                        <div class="preview-panel">
+                            <h3>Next Up</h3>
+                            <div id="next-element-preview" class="element-preview">
+                                <div class="preview-placeholder">
+                                    <i class="fas fa-clock"></i>
+                                    <p>No next element</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Game Controls -->
+                        <div class="game-controls">
+                            <div class="control-group">
+                                <h3>Game Mode</h3>
+                                <div class="mode-buttons">
+                                    <button id="rehearse-btn" class="mode-btn active">
+                                        <i class="fas fa-play"></i>
+                                        REHEARSE
+                                    </button>
+                                    <button id="go-live-btn" class="mode-btn">
+                                        <i class="fas fa-broadcast-tower"></i>
+                                        GO LIVE
+                                    </button>
+                                    <button id="end-game-btn" class="mode-btn danger">
+                                        <i class="fas fa-stop"></i>
+                                        END
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3>Navigation</h3>
+                                <div class="nav-buttons">
+                                    <button id="prev-element-btn" class="control-btn">
+                                        <i class="fas fa-step-backward"></i>
+                                        Previous
+                                    </button>
+                                    <button id="next-element-btn" class="control-btn">
+                                        <i class="fas fa-step-forward"></i>
+                                        Next
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3>Timer Control</h3>
+                                <div class="timer-controls">
+                                    <button id="start-timer-btn" class="control-btn">
+                                        <i class="fas fa-play"></i>
+                                        Start Timer
+                                    </button>
+                                    <button id="pause-timer-btn" class="control-btn">
+                                        <i class="fas fa-pause"></i>
+                                        Pause
+                                    </button>
+                                    <button id="reset-timer-btn" class="control-btn">
+                                        <i class="fas fa-redo"></i>
+                                        Reset
+                                    </button>
+                                </div>
+                                <div class="timer-display">
+                                    <span id="timer-value">15</span>
+                                    <span>seconds</span>
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <h3>Options</h3>
+                                <div class="option-toggles">
+                                    <label class="toggle" for="double-points-toggle">
+                                        <input type="checkbox" id="double-points-toggle" autocomplete="off">
+                                        <span class="toggle-slider"></span>
+                                        Double Points
+                                    </label>
+                                    <label class="toggle" for="show-results-toggle">
+                                        <input type="checkbox" id="show-results-toggle" checked autocomplete="off">
+                                        <span class="toggle-slider"></span>
+                                        Show Results
+                                    </label>
+                                    <label class="toggle" for="auto-advance-toggle">
+                                        <input type="checkbox" id="auto-advance-toggle" autocomplete="off">
+                                        <span class="toggle-slider"></span>
+                                        Auto Advance
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Playlist Selection for Game -->
+                        <div class="playlist-selection">
+                            <div class="control-group">
+                                <h3>Select Playlist for Game</h3>
+                                <div class="playlist-selector">
+                                    <label for="game-playlist-selector" class="sr-only">Select Playlist</label>
+                                    <select id="game-playlist-selector" class="form-control" autocomplete="off">
+                                        <option value="">Choose a playlist...</option>
+                                    </select>
+                                    <button id="load-playlist-btn" class="btn btn-primary">Load Playlist</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Read-only Playlist Elements for Game -->
+                        <div class="game-playlist-elements">
+                            <div class="elements-header">
+                                <h3 id="game-playlist-title">Playlist Elements</h3>
+                                <span class="element-count" id="game-element-count">0 elements</span>
+                            </div>
+                            <div id="game-elements-list" class="game-elements-list">
+                                <!-- Read-only elements display for game control -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chat Moderation Section -->
+                <section id="chat-moderation-section" class="content-section">
+                    <div class="chat-moderation-layout">
+                        <div class="chat-panel">
+                            <div class="chat-header">
+                                <h3>Live Chat</h3>
+                                <div class="chat-controls">
+                                    <button id="clear-chat-btn" class="danger-btn">
+                                        <i class="fas fa-trash"></i>
+                                        Clear All
+                                    </button>
+                                    <button id="export-chat-btn" class="secondary-btn">
+                                        <i class="fas fa-download"></i>
+                                        Export
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="chat-messages-mod" class="chat-messages">
+                                <!-- Chat messages for moderation -->
+                            </div>
+                        </div>
+
+                        <div class="moderation-panel">
+                            <h3>Moderation Tools</h3>
+                            
+                            <div class="mod-section">
+                                <h4>Quick Actions</h4>
+                                <div class="quick-actions">
+                                    <button class="mod-btn" data-action="mute-5">
+                                        <i class="fas fa-volume-mute"></i>
+                                        Mute 5min
+                                    </button>
+                                    <button class="mod-btn" data-action="mute-15">
+                                        <i class="fas fa-volume-mute"></i>
+                                        Mute 15min
+                                    </button>
+                                    <button class="mod-btn" data-action="mute-24h">
+                                        <i class="fas fa-ban"></i>
+                                        Mute 24h
+                                    </button>
+                                    <button class="mod-btn danger" data-action="ban">
+                                        <i class="fas fa-user-slash"></i>
+                                        Ban
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mod-section">
+                                <h4>Profanity Filter</h4>
+                                <div class="filter-controls">
+                                    <input type="text" id="add-word-input" placeholder="Add word to filter">
+                                    <button id="add-word-btn" class="secondary-btn">Add</button>
+                                </div>
+                                <div id="filtered-words" class="filtered-words">
+                                    <!-- Filtered words list -->
+                                </div>
+                            </div>
+
+                            <div class="mod-section">
+                                <h4>Chat Statistics</h4>
+                                <div class="chat-stats">
+                                    <div class="stat-item">
+                                        <span class="stat-label">Messages/min</span>
+                                        <span id="messages-per-min" class="stat-value">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Active Users</span>
+                                        <span id="active-chatters" class="stat-value">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Flagged Messages</span>
+                                        <span id="flagged-messages" class="stat-value">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics-section" class="content-section">
+                    <div class="analytics-layout">
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <h3>Player Engagement</h3>
+                                <div class="metric-display">
+                                    <span class="metric-value" id="engagement-rate">0%</span>
+                                    <span class="metric-label">Response Rate</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analytics-card">
+                                <h3>Average Response Time</h3>
+                                <div class="metric-display">
+                                    <span class="metric-value" id="avg-response-time">0s</span>
+                                    <span class="metric-label">Seconds</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analytics-card">
+                                <h3>Question Difficulty</h3>
+                                <div class="metric-display">
+                                    <span class="metric-value" id="question-difficulty">0%</span>
+                                    <span class="metric-label">Correct Rate</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analytics-card">
+                                <h3>Peak Players</h3>
+                                <div class="metric-display">
+                                    <span class="metric-value" id="peak-players">0</span>
+                                    <span class="metric-label">Concurrent</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="export-section">
+                            <h3>Data Export</h3>
+                            <div class="export-buttons">
+                                <button id="export-players-btn" class="secondary-btn">
+                                    <i class="fas fa-users"></i>
+                                    Export Players CSV
+                                </button>
+                                <button id="export-scores-btn" class="secondary-btn">
+                                    <i class="fas fa-trophy"></i>
+                                    Export Scores CSV
+                                </button>
+                                <button id="export-winners-btn" class="secondary-btn">
+                                    <i class="fas fa-medal"></i>
+                                    Export Winners CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Browser Sources Section -->
+                <section id="outputs-section" class="content-section">
+                    <div class="outputs-layout">
+                        <h2>Browser Sources</h2>
+                        <p>Use these URLs in OBS, vMIX, or other broadcasting software</p>
+                        
+                        <div class="outputs-grid">
+                            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="user-info">Admin User</span>
+                </div>
+                <button class="btn btn-secondary" onclick="window.producerAuth.signOut()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+                            <div class="output-card">
+                                <div class="output-header">
+                                    <h3>Live Chat</h3>
+                                    <button class="copy-btn" data-url="/chat">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                                <div class="output-preview">
+                                    <iframe src="/chat" title="Chat Preview"></iframe>
+                                </div>
+                                <div class="output-url">
+                                    <code id="chat-url">http://localhost:3000/chat</code>
+                                </div>
+                            </div>
+
+                            <div class="output-card">
+                                <div class="output-header">
+                                    <h3>Question Display</h3>
+                                    <button class="copy-btn" data-url="/playlist">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                                <div class="output-preview">
+                                    <iframe src="/playlist" title="Playlist Preview"></iframe>
+                                </div>
+                                <div class="output-url">
+                                    <code id="playlist-url">http://localhost:3000/playlist</code>
+                                </div>
+                            </div>
+
+                            <div class="output-card">
+                                <div class="output-header">
+                                    <h3>Lower Third</h3>
+                                    <button class="copy-btn" data-url="/lower-third">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                                <div class="output-preview">
+                                    <iframe src="/lower-third" title="Lower Third Preview"></iframe>
+                                </div>
+                                <div class="output-url">
+                                    <code id="lower-third-url">http://localhost:3000/lower-third</code>
+                                </div>
+                            </div>
+
+                            <div class="output-card">
+                                <div class="output-header">
+                                    <h3>Scoreboard</h3>
+                                    <button class="copy-btn" data-url="/scoreboard">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                                <div class="output-preview">
+                                    <iframe src="/scoreboard" title="Scoreboard Preview"></iframe>
+                                </div>
+                                <div class="output-url">
+                                    <code id="scoreboard-url">http://localhost:3000/scoreboard</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Mobile Preview Panel -->
+        <div id="mobile-preview-panel" class="mobile-preview-panel hidden">
+            <div class="preview-header">
+                <h3>Mobile Reference Monitor</h3>
+                <button id="close-preview-btn" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="preview-content">
+                <iframe id="mobile-preview-iframe" src="/" title="Mobile Preview"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button id="modal-close" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Modal content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button id="modal-cancel" class="secondary-btn">Cancel</button>
+                <button id="modal-confirm" class="primary-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal-overlay hidden">
+        <div class="modal confirmation-modal">
+            <div class="modal-header">
+                <h3 id="confirmation-title">Confirm Deletion</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirmation-message">Are you sure you want to delete this playlist? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmation-cancel" class="secondary-btn">Cancel</button>
+                <button id="confirmation-confirm" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

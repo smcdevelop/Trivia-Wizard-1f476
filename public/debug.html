@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Debug</title>
+</head>
+<body>
+    <h1>TRIVIA-WIZARD Debug Test</h1>
+    <div id="status">Testing...</div>
+    <div id="errors"></div>
+
+    <script type="module">
+        const statusDiv = document.getElementById('status');
+        const errorsDiv = document.getElementById('errors');
+        
+        try {
+            statusDiv.innerHTML = 'Step 1: Testing Firebase config import...';
+            
+            // Test Firebase config import
+            const { auth, database } = await import('../config/firebase-config.js');
+            statusDiv.innerHTML = 'Step 2: Firebase config imported successfully!';
+            
+            // Test Firebase auth state
+            import('firebase/auth').then(({ onAuthStateChanged }) => {
+                statusDiv.innerHTML = 'Step 3: Testing auth state listener...';
+                
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        statusDiv.innerHTML = 'Step 4: User is signed in: ' + user.email;
+                    } else {
+                        statusDiv.innerHTML = 'Step 4: No user signed in - this is expected!';
+                    }
+                });
+                
+            }).catch(error => {
+                errorsDiv.innerHTML = 'Auth Error: ' + error.message;
+                console.error('Auth error:', error);
+            });
+            
+        } catch (error) {
+            errorsDiv.innerHTML = 'Import Error: ' + error.message;
+            console.error('Import error:', error);
+            statusDiv.innerHTML = 'Failed at import step';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Player</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TRIVIA-WIZARD">
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>TRIVIA-WIZARD</h2>
+            <p>Loading your game experience...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen hidden">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>TRIVIA-WIZARD</h1>
+                <p>Join the live trivia experience</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="social-login">
+                    <button id="google-login" class="social-btn google">
+                        <i class="fab fa-google"></i>
+                        Continue with Google
+                    </button>
+                    <button id="apple-login" class="social-btn apple">
+                        <i class="fab fa-apple"></i>
+                        Continue with Apple
+                    </button>
+                    <button id="facebook-login" class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i>
+                        Continue with Facebook
+                    </button>
+                </div>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <div class="email-login">
+                    <input type="email" id="email" placeholder="Email" autocomplete="email" required>
+                    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                    <button id="email-login-btn" class="primary-btn">Sign In</button>
+                </div>
+                
+                <div class="login-links">
+                    <a href="#" id="forgot-password">Forgot Password?</a>
+                    <a href="#" id="create-account">Create Account</a>
+                </div>
+            </div>
+            
+            <!-- Registration Form (Hidden by default) -->
+            <div id="registration-form" class="registration-form hidden">
+                <div class="form-header">
+                    <h2>Create Your Account</h2>
+                    <p>Join the Trivia-Wizard community</p>
+                </div>
+                
+                <form id="register-form" class="register-form">
+                    <div class="form-group">
+                        <label for="reg-username">Username</label>
+                        <input type="text" id="reg-username" name="username" placeholder="Choose a unique username" required>
+                        <small class="form-help">This will be displayed during games</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" name="email" placeholder="your.email@example.com" required>
+                        <small class="form-help">Used for login and important updates</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" id="reg-password" name="password" placeholder="Create a strong password" autocomplete="new-password" required>
+                        <input type="password" id="reg-confirm-password" name="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number (Optional)</label>
+                        <input type="tel" id="reg-phone" name="phone" placeholder="+1 (555) 123-4567">
+                        <small class="form-help">For SMS login and prize notifications</small>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="reg-terms" name="terms" required>
+                            <span class="checkmark"></span>
+                            I agree to the <a href="#" id="terms-link">Terms of Service</a> and <a href="#" id="privacy-link">Privacy Policy</a>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="reg-marketing" name="marketing">
+                            <span class="checkmark"></span>
+                            Send me game updates and promotional emails
+                        </label>
+                    </div>
+                    
+                    <button type="submit" id="register-btn" class="primary-btn">Create Account</button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>Already have an account? <a href="#" id="back-to-login">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Livestream Section -->
+        <div class="livestream-section">
+            <div id="livestream-container" class="livestream-container">
+                <div id="livestream-placeholder" class="livestream-placeholder">
+                    <div class="play-button">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <div class="stream-info">
+                        <h3>Live Trivia Stream</h3>
+                        <p>Tap to start watching</p>
+                    </div>
+                </div>
+                <iframe id="livestream-iframe" class="livestream-iframe hidden" allowfullscreen></iframe>
+            </div>
+            
+            <div class="stream-controls">
+                <button id="toggle-stream" class="control-btn">
+                    <i class="fas fa-eye"></i>
+                    <span>Hide</span>
+                </button>
+                <button id="toggle-audio" class="control-btn">
+                    <i class="fas fa-volume-up"></i>
+                    <span>Mute</span>
+                </button>
+                <button id="toggle-hd" class="control-btn">
+                    <i class="fas fa-hd-video"></i>
+                    <span>HD</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Interactive Section -->
+        <div class="interactive-section">
+            <!-- Tab Navigation -->
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="answer">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Answer</span>
+                </button>
+                <button class="tab-btn" data-tab="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </button>
+                <button class="tab-btn" data-tab="account">
+                    <i class="fas fa-user"></i>
+                    <span>Account</span>
+                </button>
+                <button class="tab-btn" data-tab="prizes">
+                    <i class="fas fa-trophy"></i>
+                    <span>Prizes</span>
+                </button>
+                <button class="tab-btn" data-tab="help">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help</span>
+                </button>
+            </nav>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Answer Tab -->
+                <div id="answer-tab" class="tab-panel active">
+                    <div class="game-status">
+                        <div class="status-info">
+                            <span id="player-rank" class="rank">Rank: -</span>
+                            <span id="player-count" class="count">Players: 0</span>
+                            <span id="integrity-score" class="integrity">Integrity: 100%</span>
+                        </div>
+                        <button id="header-signout" class="signout-btn" title="Sign Out">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+                    
+                    <div id="question-container" class="question-container">
+                        <div id="waiting-state" class="waiting-state">
+                            <div class="waiting-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3 id="waiting-title">Waiting for next question...</h3>
+                            <p id="waiting-message">Get ready to answer!</p>
+                        </div>
+                        
+                        <div id="question-state" class="question-state hidden">
+                            <div class="question-header">
+                                <div class="timer-container">
+                                    <div class="timer-circle">
+                                        <span id="timer-text">15</span>
+                                    </div>
+                                </div>
+                                <div class="question-info">
+                                    <span id="question-number">Question 1</span>
+                                    <span id="question-category">General Knowledge</span>
+                                </div>
+                            </div>
+                            
+                            <div class="question-content">
+                                <div id="question-image" class="question-image hidden"></div>
+                                <h2 id="question-text" class="question-text"></h2>
+                            </div>
+                            
+                            <div id="answer-options" class="answer-options">
+                                <!-- Answer buttons will be generated dynamically -->
+                            </div>
+                            
+                            <div id="sponsor-logo" class="sponsor-logo hidden">
+                                <img src="" alt="Sponsor">
+                            </div>
+                        </div>
+                        
+                        <div id="result-state" class="result-state hidden">
+                            <div class="result-content">
+                                <div class="result-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h3 id="result-title">Correct!</h3>
+                                <p id="result-score">+850 points</p>
+                                <p id="result-explanation"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Tab -->
+                <div id="chat-tab" class="tab-panel">
+                    <div class="chat-container">
+                        <div id="chat-messages" class="chat-messages">
+                            <!-- Chat messages will be populated here -->
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <input type="text" id="chat-input" placeholder="Type your message..." maxlength="200">
+                            <button id="send-chat" class="send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Tab -->
+                <div id="account-tab" class="tab-panel">
+                    <div class="account-container">
+                        <div class="account-header">
+                            <div class="avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h2 id="account-username">Username</h2>
+                            <p id="account-email">email@example.com</p>
+                        </div>
+                        <!-- Game Status -->
+                        <div class="game-status">
+                            <div class="status-item">
+                                <span class="status-label">Rank:</span>
+                                <span id="player-rank" class="status-value">-</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Players:</span>
+                                <span id="player-count" class="status-value">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Integrity:</span>
+                                <span id="integrity-score" class="status-value">100%</span>
+                            </div>
+                            <button id="header-signout" class="signout-btn" title="Sign Out">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                        <div class="account-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Games Played</span>
+                                <span id="games-played" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Attendance Points</span>
+                                <span id="attendance-points" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Best Rank</span>
+                                <span id="best-rank" class="stat-value">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="account-form">
+                            <div class="form-group">
+                                <label for="edit-username">Username</label>
+                                <input type="text" id="edit-username" placeholder="Enter username">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-email">Email</label>
+                                <input type="email" id="edit-email" placeholder="Enter email">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-phone">Phone Number</label>
+                                <input type="tel" id="edit-phone" placeholder="Enter phone number">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-address">Shipping Address</label>
+                                <textarea id="edit-address" placeholder="Enter shipping address" rows="3"></textarea>
+                            </div>
+                            
+                            <button id="save-profile" class="primary-btn">Save Changes</button>
+                        </div>
+                        
+                        <div class="account-actions">
+                            <button id="logout-btn" class="secondary-btn">Logout</button>
+                            <button id="delete-account" class="danger-btn">Delete Account</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prizes Tab -->
+                <div id="prizes-tab" class="tab-panel">
+                    <div class="prizes-container">
+                        <div class="prizes-header">
+                            <h2>Prizes & Rewards</h2>
+                            <p>Win amazing prizes based on your ranking!</p>
+                        </div>
+                        
+                        <div id="prizes-list" class="prizes-list">
+                            <!-- Prize items will be populated here -->
+                        </div>
+                        
+                        <div class="attendance-section">
+                            <h3>Attendance Rewards</h3>
+                            <p>Earn 100 points for each live game you join!</p>
+                            <div class="attendance-balance">
+                                <span>Your Balance: </span>
+                                <strong id="attendance-balance">0 points</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Tab -->
+                <div id="help-tab" class="tab-panel">
+                    <div class="help-container">
+                        <div class="help-header">
+                            <h2>How to Play</h2>
+                            <button id="start-tutorial" class="primary-btn">Start Tutorial</button>
+                        </div>
+                        
+                        <div class="help-sections">
+                            <div class="help-section">
+                                <h3><i class="fas fa-gamepad"></i> Game Basics</h3>
+                                <ul>
+                                    <li>Watch the live stream for questions and host commentary</li>
+                                    <li>Answer multiple choice questions as quickly as possible</li>
+                                    <li>Faster correct answers earn more points</li>
+                                    <li>Stay focused - leaving the window reduces your integrity score</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="help-section">
+                                <h3><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h3>
+                                <ul>
+                                    <li><kbd>1</kbd> or <kbd>A</kbd> - Select answer A</li>
+                                    <li><kbd>2</kbd> or <kbd>B</kbd> - Select answer B</li>
+                                    <li><kbd>3</kbd> or <kbd>C</kbd> - Select answer C</li>
+                                    <li><kbd>4</kbd> or <kbd>D</kbd> - Select answer D</li>
+                                    <li><kbd>Tab</kbd> - Switch between tabs</li>
+                                    <li><kbd>M</kbd> - Toggle sound on/off</li>
+                                    <li><kbd>Esc</kbd> - Close modals</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="help-section">
+                                <h3><i class="fas fa-trophy"></i> Scoring System</h3>
+                                <ul>
+                                    <li>Maximum 1000 points per question</li>
+                                    <li>Points decrease based on response time</li>
+                                    <li>Bonus points for joining live games</li>
+                                    <li>Maintain high integrity for better scores</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="help-section">
+                                <h3><i class="fas fa-comments"></i> Chat & Social</h3>
+                                <ul>
+                                    <li>Chat with other players during breaks</li>
+                                    <li>View real-time leaderboards</li>
+                                    <li>Check your rank and player count</li>
+                                    <li>Earn attendance points for participation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="help-footer">
+                            <p><strong>Need more help?</strong> Contact support or check our FAQ.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watermark -->
+    <div id="watermark" class="watermark">
+        <span id="watermark-text"></span>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button id="modal-close" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message">Modal message content</p>
+            </div>
+            <div class="modal-footer">
+                <button id="modal-cancel" class="secondary-btn">Cancel</button>
+                <button id="modal-confirm" class="primary-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-functions-compat.js"></script>
+    
+    <!-- Firebase Configuration -->
+    <script>
+        // Firebase configuration for client-side (compat SDK)
+        const firebaseConfig = {
+          apiKey: "AIzaSyDlzgcBRmlfgIUXInMNFnTa2tnplXH1TxQ",
+          authDomain: "trivia-wizard-1f476.firebaseapp.com",
+          databaseURL: "https://trivia-wizard-1f476-default-rtdb.firebaseio.com",
+          projectId: "trivia-wizard-1f476",
+          storageBucket: "trivia-wizard-1f476.firebasestorage.app",
+          messagingSenderId: "1025256869092",
+          appId: "1:1025256869092:web:ee2e24fa05793bf4aa30f1",
+          measurementId: "G-NB5CR4S6TF"
+        };
+
+        // Initialize Firebase using compat SDK
+        firebase.initializeApp(firebaseConfig);
+
+        // Make Firebase instances available globally
+        window.firebaseApp = firebase.app();
+        window.firebaseAuth = firebase.auth();
+        window.firebaseDatabase = firebase.database();
+        window.firebaseFunctions = firebase.functions();
+
+        console.log('🔥 Firebase initialized successfully');
+    </script>
+    
+    <!-- Scripts -->
+    <script>console.log('🔧 About to load app.js');</script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Scoreboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: transparent;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scoreboard-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+        }
+
+        .scoreboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .scoreboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .scoreboard-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        .leaderboard {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .top-players {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .player-row:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .player-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e5e5e5);
+            color: #000;
+            box-shadow: 0 4px 12px rgba(192, 192, 192, 0.4);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #daa520);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.4);
+        }
+
+        .rank-other {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+        }
+
+        .rank-angel {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .player-info {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .player-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #6366f1;
+        }
+
+        .angel-numbers {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .angel-row {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.2));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .angel-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .player-row {
+            position: relative;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .updating {
+            animation: pulse 1s ease-in-out;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1280px) {
+            .scoreboard-container {
+                padding: 30px;
+            }
+            
+            .scoreboard-title {
+                font-size: 2rem;
+            }
+            
+            .leaderboard {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .scoreboard-container {
+                padding: 20px;
+            }
+            
+            .scoreboard-title {
+                font-size: 1.8rem;
+            }
+            
+            .player-row {
+                padding: 12px 16px;
+            }
+            
+            .player-rank {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            
+            .player-name {
+                font-size: 1rem;
+            }
+            
+            .player-score {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scoreboard-container">
+        <div class="scoreboard-header">
+            <div class="scoreboard-title">Leaderboard</div>
+            <div class="scoreboard-subtitle">Live Rankings</div>
+        </div>
+
+        <div class="leaderboard">
+            <!-- Top 5 Players -->
+            <div class="top-players">
+                <div class="section-title">🏆 Top 5</div>
+                <div id="top-players-list">
+                    <!-- Top players will be populated here -->
+                </div>
+            </div>
+
+            <!-- Angel Numbers -->
+            <div class="angel-numbers">
+                <div class="section-title">✨ Angel Numbers</div>
+                <div id="angel-numbers-list">
+                    <!-- Angel number players will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { database } from '../../config/firebase-config.js';
+        import { ref, onValue } from 'firebase/database';
+
+        class ScoreboardOutput {
+            constructor() {
+                this.topPlayers = [];
+                this.angelNumbers = [111, 222, 333]; // Default angel numbers
+                this.angelPlayers = [];
+                this.init();
+            }
+
+            init() {
+                this.setupRealtimeListeners();
+                this.showEmptyState();
+            }
+
+            setupRealtimeListeners() {
+                // Listen for leaderboard updates
+                const leaderboardRef = ref(database, 'leaderboard');
+                onValue(leaderboardRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        this.updateLeaderboard(data);
+                    }
+                });
+
+                // Listen for angel numbers configuration
+                const angelNumbersRef = ref(database, 'angelNumbers');
+                onValue(angelNumbersRef, (snapshot) => {
+                    const numbers = snapshot.val();
+                    if (numbers && Array.isArray(numbers)) {
+                        this.angelNumbers = numbers;
+                        this.updateAngelNumbers();
+                    }
+                });
+
+                // Listen for live scores during active game
+                const scoresRef = ref(database, 'liveScores');
+                onValue(scoresRef, (snapshot) => {
+                    const scores = snapshot.val();
+                    if (scores) {
+                        this.updateLiveScores(scores);
+                    }
+                });
+            }
+
+            updateLeaderboard(data) {
+                if (data.topPlayers) {
+                    this.topPlayers = data.topPlayers.slice(0, 5);
+                    this.updateTopPlayersDisplay();
+                }
+
+                if (data.angelPlayers) {
+                    this.angelPlayers = data.angelPlayers;
+                    this.updateAngelNumbersDisplay();
+                }
+            }
+
+            updateLiveScores(scores) {
+                // Convert scores object to sorted array
+                const sortedPlayers = Object.entries(scores)
+                    .map(([playerId, data]) => ({
+                        id: playerId,
+                        username: data.username,
+                        score: data.totalScore || 0,
+                        rank: data.rank || 0
+                    }))
+                    .sort((a, b) => b.score - a.score);
+
+                // Update top 5
+                this.topPlayers = sortedPlayers.slice(0, 5);
+                this.updateTopPlayersDisplay();
+
+                // Find angel number players
+                this.findAngelNumberPlayers(sortedPlayers);
+                this.updateAngelNumbersDisplay();
+            }
+
+            findAngelNumberPlayers(sortedPlayers) {
+                this.angelPlayers = [];
+                
+                this.angelNumbers.forEach(angelNumber => {
+                    const player = sortedPlayers.find(p => p.rank === angelNumber);
+                    if (player) {
+                        this.angelPlayers.push({
+                            ...player,
+                            angelNumber
+                        });
+                    }
+                });
+            }
+
+            updateTopPlayersDisplay() {
+                const container = document.getElementById('top-players-list');
+                container.innerHTML = '';
+
+                if (this.topPlayers.length === 0) {
+                    this.showEmptyState('top');
+                    return;
+                }
+
+                this.topPlayers.forEach((player, index) => {
+                    const rank = index + 1;
+                    const playerEl = this.createPlayerRow(player, rank, 'top');
+                    container.appendChild(playerEl);
+                });
+            }
+
+            updateAngelNumbersDisplay() {
+                const container = document.getElementById('angel-numbers-list');
+                container.innerHTML = '';
+
+                if (this.angelPlayers.length === 0) {
+                    this.showEmptyState('angel');
+                    return;
+                }
+
+                this.angelPlayers.forEach(player => {
+                    const playerEl = this.createPlayerRow(player, player.angelNumber, 'angel');
+                    container.appendChild(playerEl);
+                });
+            }
+
+            createPlayerRow(player, rank, type) {
+                const row = document.createElement('div');
+                row.className = `player-row ${type === 'angel' ? 'angel-row' : ''}`;
+                
+                const rankClass = this.getRankClass(rank, type);
+                
+                row.innerHTML = `
+                    <div class="player-rank ${rankClass}">${rank}</div>
+                    <div class="player-info">
+                        <div class="player-name">${this.escapeHtml(player.username || 'Anonymous')}</div>
+                        <div class="player-score">${this.formatScore(player.score || 0)}</div>
+                    </div>
+                    ${type === 'angel' ? '<div class="angel-badge">✨</div>' : ''}
+                `;
+
+                return row;
+            }
+
+            getRankClass(rank, type) {
+                if (type === 'angel') {
+                    return 'rank-angel';
+                }
+
+                switch (rank) {
+                    case 1: return 'rank-1';
+                    case 2: return 'rank-2';
+                    case 3: return 'rank-3';
+                    default: return 'rank-other';
+                }
+            }
+
+            showEmptyState(section = 'both') {
+                const emptyHtml = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <div class="empty-text">No players yet</div>
+                    </div>
+                `;
+
+                if (section === 'both' || section === 'top') {
+                    document.getElementById('top-players-list').innerHTML = emptyHtml;
+                }
+
+                if (section === 'both' || section === 'angel') {
+                    document.getElementById('angel-numbers-list').innerHTML = emptyHtml;
+                }
+            }
+
+            updateAngelNumbers() {
+                // Recalculate angel number players when configuration changes
+                if (this.topPlayers.length > 0) {
+                    this.findAngelNumberPlayers(this.topPlayers);
+                    this.updateAngelNumbersDisplay();
+                }
+            }
+
+            formatScore(score) {
+                if (score >= 1000000) {
+                    return (score / 1000000).toFixed(1) + 'M';
+                } else if (score >= 1000) {
+                    return (score / 1000).toFixed(1) + 'K';
+                }
+                return score.toLocaleString();
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize scoreboard output
+        new ScoreboardOutput();
+    </script>
+</body>
+</html>

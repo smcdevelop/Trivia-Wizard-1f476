@@ -1,0 +1,65 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading "TRIVIA-WIZARD" [level=1] [ref=e5]
+        - generic [ref=e6]: Producer
+      - generic [ref=e7]:
+        - generic [ref=e10]: SETUP
+        - generic [ref=e11]:
+          - generic [ref=e12]: 
+          - generic [ref=e13]: "0"
+      - generic [ref=e14]:
+        - button "" [ref=e15] [cursor=pointer]:
+          - generic [ref=e16] [cursor=pointer]: 
+        - button "" [ref=e17] [cursor=pointer]:
+          - generic [ref=e18] [cursor=pointer]: 
+        - button "" [ref=e19] [cursor=pointer]:
+          - generic [ref=e20] [cursor=pointer]: 
+    - generic [ref=e21]:
+      - complementary [ref=e22]:
+        - navigation [ref=e23]:
+          - button " Playlists" [ref=e24] [cursor=pointer]:
+            - generic [ref=e25] [cursor=pointer]: 
+            - generic [ref=e26] [cursor=pointer]: Playlists
+          - button " Game Control" [ref=e27] [cursor=pointer]:
+            - generic [ref=e28] [cursor=pointer]: 
+            - generic [ref=e29] [cursor=pointer]: Game Control
+          - button " Chat Moderation" [ref=e30] [cursor=pointer]:
+            - generic [ref=e31] [cursor=pointer]: 
+            - generic [ref=e32] [cursor=pointer]: Chat Moderation
+          - button " Analytics" [ref=e33] [cursor=pointer]:
+            - generic [ref=e34] [cursor=pointer]: 
+            - generic [ref=e35] [cursor=pointer]: Analytics
+          - button " Browser Sources" [ref=e36] [cursor=pointer]:
+            - generic [ref=e37] [cursor=pointer]: 
+            - generic [ref=e38] [cursor=pointer]: Browser Sources
+      - main [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - heading "Trivia Playlists" [level=2] [ref=e42]
+            - button "+ Create Playlist" [active] [ref=e43] [cursor=pointer]:
+              - generic [ref=e44] [cursor=pointer]: +
+              - text: Create Playlist
+          - text:  + 
+        - text:                         
+    - text: 
+  - generic [ref=e47]:
+    - generic [ref=e48]:
+      - heading "Create New Playlist" [level=3] [ref=e49]
+      - button "" [ref=e50]:
+        - generic [ref=e51]: 
+    - generic [ref=e52]:
+      - generic [ref=e53]:
+        - generic [ref=e54]: Playlist Title
+        - textbox "Playlist Title" [ref=e55]
+      - generic [ref=e56]:
+        - generic [ref=e57]: Description
+        - textbox "Description" [ref=e58]
+    - generic [ref=e59]:
+      - button "Cancel" [ref=e60] [cursor=pointer]
+      - button "Confirm" [ref=e61] [cursor=pointer]
+```

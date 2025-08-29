@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIVIA-WIZARD Playlist Output</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: transparent;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-container {
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .question-slide {
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(79, 70, 229, 0.9));
+            border-radius: 24px;
+            padding: 60px 40px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .timer-display {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            position: relative;
+        }
+
+        .timer-circle {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: #ffffff;
+            transition: transform 0.1s linear;
+        }
+
+        .question-image {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 50px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .answer-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-size: 1.3rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .answer-letter {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .poll-slide {
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.9));
+            border-radius: 24px;
+            padding: 60px 40px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .poll-results {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .poll-option {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poll-option-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .poll-option-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .poll-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .poll-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: width 0.8s ease;
+            z-index: 1;
+        }
+
+        .text-slide {
+            width: 100%;
+            max-width: 1000px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.9));
+            border-radius: 24px;
+            padding: 80px 60px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .text-content {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-slide {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .slide-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sponsor-logo {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            max-width: 200px;
+            max-height: 80px;
+            opacity: 0.9;
+            z-index: 10;
+        }
+
+        .player-count {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .waiting-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .waiting-icon {
+            width: 120px;
+            height: 120px;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 40px;
+        }
+
+        .waiting-text {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .waiting-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.7;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1280px) {
+            .question-text {
+                font-size: 2.5rem;
+            }
+            
+            .text-content {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .content-container {
+                padding: 20px;
+            }
+            
+            .question-slide,
+            .poll-slide,
+            .text-slide {
+                padding: 40px 30px;
+            }
+            
+            .question-text {
+                font-size: 2rem;
+            }
+            
+            .text-content {
+                font-size: 2.5rem;
+            }
+            
+            .answer-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-container">
+        <!-- Player Count -->
+        <div id="player-count" class="player-count">
+            <i class="fas fa-users"></i>
+            <span id="player-count-value">0</span> players
+        </div>
+
+        <!-- Waiting State -->
+        <div id="waiting-state" class="waiting-state">
+            <div class="waiting-icon"></div>
+            <div class="waiting-text">Get Ready!</div>
+            <div class="waiting-subtitle">Next question coming up...</div>
+        </div>
+
+        <!-- Question Slide -->
+        <div id="question-slide" class="question-slide hidden">
+            <div class="question-header">
+                <div id="question-number" class="question-number">Question 1</div>
+                <div class="timer-display">
+                    <div id="timer-circle" class="timer-circle"></div>
+                    <span id="timer-value">15</span>
+                </div>
+            </div>
+            
+            <img id="question-image" class="question-image hidden" alt="Question Image">
+            
+            <div id="question-text" class="question-text">
+                What is the capital of France?
+            </div>
+            
+            <div id="answer-options" class="answer-options">
+                <!-- Answer options will be populated here -->
+            </div>
+        </div>
+
+        <!-- Poll Slide -->
+        <div id="poll-slide" class="poll-slide hidden">
+            <div class="question-header">
+                <div id="poll-question" class="question-number">Poll</div>
+                <div class="timer-display">
+                    <div id="poll-timer-circle" class="timer-circle"></div>
+                    <span id="poll-timer-value">30</span>
+                </div>
+            </div>
+            
+            <div id="poll-text" class="question-text">
+                Which feature would you like to see next?
+            </div>
+            
+            <div id="poll-results" class="poll-results">
+                <!-- Poll results will be populated here -->
+            </div>
+        </div>
+
+        <!-- Text Slide -->
+        <div id="text-slide" class="text-slide hidden">
+            <div id="text-content" class="text-content">
+                Welcome to TRIVIA-WIZARD!
+            </div>
+        </div>
+
+        <!-- Image Slide -->
+        <div id="image-slide" class="image-slide hidden">
+            <img id="slide-image" class="slide-image" alt="Slide Image">
+        </div>
+
+        <!-- Sponsor Logo -->
+        <img id="sponsor-logo" class="sponsor-logo hidden" alt="Sponsor">
+    </div>
+
+    <script type="module">
+        import { database } from '../../config/firebase-config.js';
+        import { ref, onValue } from 'firebase/database';
+
+        class PlaylistOutput {
+            constructor() {
+                this.currentElement = null;
+                this.playerCount = 0;
+                this.timer = null;
+                this.timerValue = 15;
+                this.init();
+            }
+
+            init() {
+                this.setupRealtimeListeners();
+                this.showWaitingState();
+            }
+
+            setupRealtimeListeners() {
+                // Listen for game state changes
+                const gameStateRef = ref(database, 'gameState');
+                onValue(gameStateRef, (snapshot) => {
+                    const gameState = snapshot.val();
+                    if (gameState && gameState.currentElement) {
+                        this.displayElement(gameState.currentElement);
+                    } else {
+                        this.showWaitingState();
+                    }
+                });
+
+                // Listen for player count
+                const playerCountRef = ref(database, 'playerCount');
+                onValue(playerCountRef, (snapshot) => {
+                    this.playerCount = snapshot.val() || 0;
+                    this.updatePlayerCount();
+                });
+
+                // Listen for poll results
+                const pollResultsRef = ref(database, 'pollResults');
+                onValue(pollResultsRef, (snapshot) => {
+                    const results = snapshot.val();
+                    if (results && this.currentElement?.type === 'poll') {
+                        this.updatePollResults(results);
+                    }
+                });
+            }
+
+            showWaitingState() {
+                this.hideAllSlides();
+                document.getElementById('waiting-state').classList.remove('hidden');
+            }
+
+            hideAllSlides() {
+                const slides = ['waiting-state', 'question-slide', 'poll-slide', 'text-slide', 'image-slide'];
+                slides.forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+            }
+
+            displayElement(element) {
+                this.currentElement = element;
+                this.hideAllSlides();
+
+                // Show sponsor logo if present
+                const sponsorLogo = document.getElementById('sponsor-logo');
+                if (element.sponsorLogo) {
+                    sponsorLogo.src = element.sponsorLogo;
+                    sponsorLogo.classList.remove('hidden');
+                } else {
+                    sponsorLogo.classList.add('hidden');
+                }
+
+                switch (element.type) {
+                    case 'trivia_question':
+                        this.displayQuestion(element);
+                        break;
+                    case 'poll':
+                        this.displayPoll(element);
+                        break;
+                    case 'static_text':
+                        this.displayText(element);
+                        break;
+                    case 'static_image':
+                        this.displayImage(element);
+                        break;
+                }
+            }
+
+            displayQuestion(element) {
+                document.getElementById('question-slide').classList.remove('hidden');
+                
+                // Update question content
+                document.getElementById('question-number').textContent = `Question ${element.order || 1}`;
+                document.getElementById('question-text').textContent = element.question;
+                
+                // Handle question image
+                const questionImage = document.getElementById('question-image');
+                if (element.image) {
+                    questionImage.src = element.image;
+                    questionImage.classList.remove('hidden');
+                } else {
+                    questionImage.classList.add('hidden');
+                }
+                
+                // Display answer options
+                this.displayAnswerOptions(element.options);
+                
+                // Start timer
+                this.startTimer(element.timer || 15);
+            }
+
+            displayAnswerOptions(options) {
+                const container = document.getElementById('answer-options');
+                container.innerHTML = '';
+                
+                options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'answer-option';
+                    optionEl.innerHTML = `
+                        <div class="answer-letter">${String.fromCharCode(65 + index)}</div>
+                        <div class="answer-text">${option.text}</div>
+                    `;
+                    container.appendChild(optionEl);
+                });
+            }
+
+            displayPoll(element) {
+                document.getElementById('poll-slide').classList.remove('hidden');
+                
+                document.getElementById('poll-question').textContent = 'Poll';
+                document.getElementById('poll-text').textContent = element.question;
+                
+                // Initialize poll results
+                this.initializePollResults(element.options);
+                
+                // Start timer
+                this.startTimer(element.timer || 30, 'poll');
+            }
+
+            initializePollResults(options) {
+                const container = document.getElementById('poll-results');
+                container.innerHTML = '';
+                
+                options.forEach((option, index) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'poll-option';
+                    optionEl.innerHTML = `
+                        <div class="poll-bar" style="width: 0%"></div>
+                        <div class="poll-option-content">
+                            <div class="poll-option-text">${option.text}</div>
+                            <div class="poll-percentage">0%</div>
+                        </div>
+                    `;
+                    container.appendChild(optionEl);
+                });
+            }
+
+            updatePollResults(results) {
+                const pollOptions = document.querySelectorAll('.poll-option');
+                const totalVotes = Object.values(results).reduce((sum, count) => sum + count, 0);
+                
+                Object.entries(results).forEach(([optionId, count], index) => {
+                    if (pollOptions[index]) {
+                        const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                        const bar = pollOptions[index].querySelector('.poll-bar');
+                        const percentageEl = pollOptions[index].querySelector('.poll-percentage');
+                        
+                        bar.style.width = `${percentage}%`;
+                        percentageEl.textContent = `${percentage}%`;
+                    }
+                });
+            }
+
+            displayText(element) {
+                document.getElementById('text-slide').classList.remove('hidden');
+                document.getElementById('text-content').textContent = element.text;
+            }
+
+            displayImage(element) {
+                document.getElementById('image-slide').classList.remove('hidden');
+                document.getElementById('slide-image').src = element.image;
+            }
+
+            startTimer(duration, type = 'question') {
+                this.timerValue = duration;
+                const timerElement = document.getElementById(type === 'poll' ? 'poll-timer-value' : 'timer-value');
+                const circleElement = document.getElementById(type === 'poll' ? 'poll-timer-circle' : 'timer-circle');
+                
+                timerElement.textContent = this.timerValue;
+                
+                if (this.timer) {
+                    clearInterval(this.timer);
+                }
+                
+                this.timer = setInterval(() => {
+                    this.timerValue--;
+                    timerElement.textContent = this.timerValue;
+                    
+                    // Update circle animation
+                    const progress = (duration - this.timerValue) / duration;
+                    circleElement.style.transform = `rotate(${progress * 360}deg)`;
+                    
+                    if (this.timerValue <= 0) {
+                        clearInterval(this.timer);
+                        this.handleTimerExpired();
+                    }
+                }, 1000);
+            }
+
+            handleTimerExpired() {
+                // Timer expired - could trigger auto-advance or show results
+                console.log('Timer expired');
+            }
+
+            updatePlayerCount() {
+                document.getElementById('player-count-value').textContent = this.playerCount;
+            }
+        }
+
+        // Initialize playlist output
+        new PlaylistOutput();
+    </script>
+</body>
+</html>

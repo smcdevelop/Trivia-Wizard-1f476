@@ -1,0 +1,113 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading "TRIVIA-WIZARD" [level=1] [ref=e5]
+        - generic [ref=e6]: Producer
+      - generic [ref=e7]:
+        - generic [ref=e10]: SETUP
+        - generic [ref=e11]:
+          - generic [ref=e12]: 
+          - generic [ref=e13]: "0"
+      - generic [ref=e14]:
+        - button "" [ref=e15] [cursor=pointer]:
+          - generic [ref=e16] [cursor=pointer]: 
+        - button "" [ref=e17] [cursor=pointer]:
+          - generic [ref=e18] [cursor=pointer]: 
+        - button "" [ref=e19] [cursor=pointer]:
+          - generic [ref=e20] [cursor=pointer]: 
+    - generic [ref=e21]:
+      - complementary [ref=e22]:
+        - navigation [ref=e23]:
+          - button " Playlists" [ref=e24] [cursor=pointer]:
+            - generic [ref=e25] [cursor=pointer]: 
+            - generic [ref=e26] [cursor=pointer]: Playlists
+          - button " Game Control" [active] [ref=e27] [cursor=pointer]:
+            - generic [ref=e28] [cursor=pointer]: 
+            - generic [ref=e29] [cursor=pointer]: Game Control
+          - button " Chat Moderation" [ref=e30] [cursor=pointer]:
+            - generic [ref=e31] [cursor=pointer]: 
+            - generic [ref=e32] [cursor=pointer]: Chat Moderation
+          - button " Analytics" [ref=e33] [cursor=pointer]:
+            - generic [ref=e34] [cursor=pointer]: 
+            - generic [ref=e35] [cursor=pointer]: Analytics
+          - button " Browser Sources" [ref=e36] [cursor=pointer]:
+            - generic [ref=e37] [cursor=pointer]: 
+            - generic [ref=e38] [cursor=pointer]: Browser Sources
+      - main [ref=e39]:
+        - text: +  + 
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - heading "Game Control" [level=2] [ref=e42]
+            - generic [ref=e44]: No playlist selected
+          - generic [ref=e45]:
+            - generic [ref=e46]:
+              - heading "Current Element" [level=3] [ref=e47]
+              - generic [ref=e49]:
+                - generic [ref=e50]: 
+                - paragraph [ref=e51]: No element selected
+            - generic [ref=e52]:
+              - heading "Next Up" [level=3] [ref=e53]
+              - generic [ref=e55]:
+                - generic [ref=e56]: 
+                - paragraph [ref=e57]: No next element
+            - generic [ref=e58]:
+              - generic [ref=e59]:
+                - heading "Game Mode" [level=3] [ref=e60]
+                - generic [ref=e61]:
+                  - button " REHEARSE" [ref=e62] [cursor=pointer]:
+                    - generic [ref=e63] [cursor=pointer]: 
+                    - text: REHEARSE
+                  - button " GO LIVE" [ref=e64] [cursor=pointer]:
+                    - generic [ref=e65] [cursor=pointer]: 
+                    - text: GO LIVE
+                  - button " END" [ref=e66] [cursor=pointer]:
+                    - generic [ref=e67] [cursor=pointer]: 
+                    - text: END
+              - generic [ref=e68]:
+                - heading "Navigation" [level=3] [ref=e69]
+                - generic [ref=e70]:
+                  - button " Previous" [ref=e71] [cursor=pointer]:
+                    - generic [ref=e72] [cursor=pointer]: 
+                    - text: Previous
+                  - button " Next" [ref=e73] [cursor=pointer]:
+                    - generic [ref=e74] [cursor=pointer]: 
+                    - text: Next
+              - generic [ref=e75]:
+                - heading "Timer Control" [level=3] [ref=e76]
+                - generic [ref=e77]:
+                  - button " Start Timer" [ref=e78] [cursor=pointer]:
+                    - generic [ref=e79] [cursor=pointer]: 
+                    - text: Start Timer
+                  - button " Pause" [ref=e80] [cursor=pointer]:
+                    - generic [ref=e81] [cursor=pointer]: 
+                    - text: Pause
+                  - button " Reset" [ref=e82] [cursor=pointer]:
+                    - generic [ref=e83] [cursor=pointer]: 
+                    - text: Reset
+                - generic [ref=e84]:
+                  - generic [ref=e85]: "15"
+                  - generic [ref=e86]: seconds
+              - generic [ref=e87]:
+                - heading "Options" [level=3] [ref=e88]
+                - generic [ref=e89]:
+                  - generic [ref=e90] [cursor=pointer]: Double Points
+                  - generic [ref=e92] [cursor=pointer]: Show Results
+                  - generic [ref=e94] [cursor=pointer]: Auto Advance
+            - generic [ref=e97]:
+              - heading "Select Playlist for Game" [level=3] [ref=e98]
+              - generic [ref=e99]:
+                - generic [ref=e100]: Select Playlist
+                - combobox "Select Playlist" [ref=e101]:
+                  - option "Choose a playlist..." [selected]
+                - button "Load Playlist" [ref=e102]
+            - generic [ref=e104]:
+              - heading "Playlist Elements" [level=3] [ref=e105]
+              - generic [ref=e106]: 0 elements
+        - text:               
+    - text: 
+  - text: 
+```
